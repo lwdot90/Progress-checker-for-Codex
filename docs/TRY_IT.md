@@ -1,6 +1,6 @@
 # First-user trial
 
-Use this guide if you are trying Progress Checker for the first time. The beta currently supports Fedora 44 x86_64. Ubuntu, macOS and Windows are not yet supported.
+Use this guide if you are trying Progress Checker for the first time. The installable beta currently supports Fedora 44 x86_64. Ubuntu 24.04 support exists in unreleased source only ([status](PORTABILITY.md#implementation-status-050-dev-source)); macOS and Windows are not supported.
 
 Choose an ordinary Git project you already use and one small change with an acceptance check you understand. Use sample data and avoid sharing credentials or private checker files. This trial is voluntary; report only observations you are comfortable publishing.
 

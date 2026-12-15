@@ -394,7 +394,8 @@ impl Engine {
             .iter()
             .map(|check| self.approval_binding(&check.id))
             .collect::<Result<Vec<_>, _>>()?;
-        // Fedora package inventory captures installed compiler/library versions.
+        // Package inventory (RPM on Fedora, dpkg on Ubuntu) captures installed
+        // compiler/library versions.
         // Unavailable environment inspection never yields current verification.
         let package_bytes = crate::environment::package_inventory()?;
         let mut package_lines = package_bytes

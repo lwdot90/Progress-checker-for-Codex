@@ -7,6 +7,8 @@ export CARGO_TARGET_DIR="$PROTOTYPE_ROOT/.local/checker-target"
 case "${1:-}" in
   tests)
     cargo test --workspace --offline --locked
+    # check-source-version.py inspects the compiled binaries, not test builds.
+    cargo build --workspace --offline --locked
     python3 scripts/check-source-version.py
     python3 scripts/check-first-example.py
     python3 scripts/check-engineering-docs.py

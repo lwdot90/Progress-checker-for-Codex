@@ -23,6 +23,13 @@
       "origin": "native_plugin_source_or_public_documentation"
     },
     {
+      "path": ".github/workflows/ubuntu.yml",
+      "sha256": "f162a7e15afcf1d47d1d9428cb90fce0fbefb345093d718a17bb0aa60a899e61",
+      "bytes": 1175,
+      "mode": "0o644",
+      "origin": "native_plugin_source_or_public_documentation"
+    },
+    {
       "path": ".gitignore",
       "sha256": "0a1f325f09c666a4dccab87290ee892bda39c0bb737a6e30971d01ae40e29a1d",
       "bytes": 91,
@@ -87,8 +94,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "6a35c6818d8e63edc0abbd3a08b32aa14781b45066a8defbe812c6263e7f75c9",
-      "bytes": 4647,
+      "sha256": "212166e01cf8a3ecb09d80f5ca60a051412b3333958f61890d39fee9ea235067",
+      "bytes": 4825,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
@@ -136,22 +143,22 @@
     },
     {
       "path": "checker-core/src/engine.rs",
-      "sha256": "90377bdf997ced2694e80adb9243e3d5a1d1ca7e508df289336e7a404a143720",
-      "bytes": 33398,
+      "sha256": "c26f2189ed32b1a6c49157b0edfadeb1a7a4e30f8cfa38650acf6bd77debb32c",
+      "bytes": 33434,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
     {
       "path": "checker-core/src/engine_tests.rs",
-      "sha256": "0e220e431d1b2fee8d62d80be3ed792bafa718a066ded670864fe05ff091b643",
-      "bytes": 14347,
+      "sha256": "6b7f2ffac659b746381a2d39cc2098a8f366f3221872102b91ba2ba050b64795",
+      "bytes": 17325,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
     {
       "path": "checker-core/src/environment.rs",
-      "sha256": "c0d625e241bb44b85f2b30ccefcb60ecf93e995e0429f73b132dd946d0bfa36e",
-      "bytes": 9288,
+      "sha256": "cbb2cade4fed0969fdb2f64093e10bf60fc16e9a6c7e2cac16fe30ede06af773",
+      "bytes": 19315,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
@@ -325,8 +332,8 @@
     },
     {
       "path": "docs/PORTABILITY.md",
-      "sha256": "faaf12621ace95f870e2987eb3099e51624d65d515cd6657d6482367e402eba0",
-      "bytes": 5276,
+      "sha256": "c45972dcf6f4677a55f8cd493f85d318fa722a22a67bfcff3210b6f13171ca9e",
+      "bytes": 9415,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
@@ -339,22 +346,22 @@
     },
     {
       "path": "docs/SOURCE_CANDIDATE.md",
-      "sha256": "54e3fb3ad723d534aefd06892a8c495712d86cb2775990294d4027c8d4e31fa3",
-      "bytes": 1548,
+      "sha256": "a0162e9150d314904a256b73c8a21008a9a5cbd7db9419746625950d7e4b235e",
+      "bytes": 2073,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
     {
       "path": "docs/TRY_IT.md",
-      "sha256": "93f5a785e0e22cb373b0bda74354ef1bd804566f63d61e03be1e577e67cc5afa",
-      "bytes": 2160,
+      "sha256": "dfce23c74b342800f2659db87119909de88ef3a58830dae1562e731826134253",
+      "bytes": 2279,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
     {
       "path": "docs/USER_GUIDE.md",
-      "sha256": "f7a4e8c52b9bd8a7510786ff4efd72f5364008f909e1e73bea9a79993285c141",
-      "bytes": 4457,
+      "sha256": "eacf0b6075548d25154bdf487738fb139c1ff2994e1606c1219d45843598325c",
+      "bytes": 4630,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
@@ -415,9 +422,16 @@
       "origin": "native_plugin_source_or_public_documentation"
     },
     {
+      "path": "docs/receipts/ubuntu-source-qualification.json",
+      "sha256": "0a6741e82d18489c629c2416e9c85ca9cb8bef1f9aaec7d2a50fc90251b952b8",
+      "bytes": 1492,
+      "mode": "0o644",
+      "origin": "native_plugin_source_or_public_documentation"
+    },
+    {
       "path": "docs/release-status.md",
-      "sha256": "756b71e98bd7a014b7c2f7f08881651cc6247bc350d797442bb3bc5a5bcf290c",
-      "bytes": 2074,
+      "sha256": "d37b9d4debe4f364125237b0b521845122179b662ec22091d0ea9b49ef39de64",
+      "bytes": 2192,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
@@ -2222,8 +2236,8 @@
     },
     {
       "path": "scripts/check-engineering.sh",
-      "sha256": "0b1c2a271363e2fc8565f4729ea84e04efe5c581d8137fac28df9abe1800e44c",
-      "bytes": 817,
+      "sha256": "cbe6dc7873976f0509929c79e8ca47084d53295d57719af173bb445b7634a5f0",
+      "bytes": 943,
       "mode": "0o644",
       "origin": "native_plugin_source_or_public_documentation"
     },
@@ -2349,7 +2363,7 @@
   ],
   "source_candidate": {
     "version": "0.5.0-dev",
-    "status": "unreleased; host regression completion human-reported; checker regression environment unresolved",
+    "status": "unreleased; Ubuntu 24.04 container regression passed; Fedora rerun and checker-authenticated acceptance pending",
     "published_payload_unchanged": true
   }
 }

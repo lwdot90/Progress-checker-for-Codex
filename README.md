@@ -23,7 +23,7 @@ Source contributors: main contains an [unreleased 0.5 candidate](docs/SOURCE_CAN
 3. Select **Progress Checker** and choose **Install**. Start a new chat if prompted.
 4. Open your Git project and say **“Track this project.”**
 
-The beta currently supports **Fedora 44 x86_64**. Installation was exercised with standard Codex 0.160.0 and 0.161.0. You need Python 3.11+, Git, glibc 2.39+, RPM and bubblewrap with working Linux namespaces. No Rust installation or source build is needed. Ubuntu, macOS and Windows are not yet supported. [Support and release details](docs/release-status.md).
+The beta currently supports **Fedora 44 x86_64**. Installation was exercised with standard Codex 0.160.0 and 0.161.0. You need Python 3.11+, Git, glibc 2.39+, RPM and bubblewrap with working Linux namespaces. No Rust installation or source build is needed. Ubuntu 24.04 support is implemented in the unreleased 0.5 source candidate but not yet in an installable package ([Ubuntu status](docs/PORTABILITY.md#implementation-status-050-dev-source)). macOS and Windows are not supported. [Support and release details](docs/release-status.md).
 
 This repository is a custom Git marketplace: add it as a source to install the plugin.
 

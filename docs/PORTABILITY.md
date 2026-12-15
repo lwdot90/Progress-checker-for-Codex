@@ -1,6 +1,6 @@
 # Ubuntu portability assessment
 
-Scope: source inspection and a migration proposal. Ubuntu is **not yet supported**. No Ubuntu build, installation, sandbox execution or compatibility pass is claimed here. The frozen 0.4 package is unchanged.
+Scope: the original migration proposal, followed by the [0.5.0-dev implementation status](#implementation-status-050-dev-source). The frozen 0.4 package is unchanged and remains Fedora-only.
 
 ## Why RPM is required
 
@@ -32,3 +32,33 @@ Replacing RPM is insufficient for macOS. The runner currently returns an unknown
 ## Decision
 
 Prioritize a dpkg inventory provider and a source-free Ubuntu 24.04 x86_64 qualification in a new release after the current first-use workflow succeeds. This assessment implements the investigation milestone; it does not implement Ubuntu support. The next implementation plan must add explicit provider and platform checks before code is shipped.
+
+## Implementation status (0.5.0-dev source)
+
+Proposal steps 1–4 are implemented in `checker-core/src/environment.rs`. Step 5 is partly done: binaries were built on Ubuntu 24.04 and need GLIBC_2.39, which is what Ubuntu 24.04 ships. Step 6 is partly done: everything except a human-approved passing check, an ordinary non-container host and AppArmor.
+
+**Provider selection.** RPM is used when `/usr/lib/sysimage/rpm` and `/usr/bin/rpm` exist, so Fedora environment signatures are unchanged. Otherwise dpkg is used when `/var/lib/dpkg/status` and `/usr/bin/dpkg-query` exist. With neither, the checker fails closed. Selection uses only these fixed paths; configuration, PATH and callers cannot choose a provider or a database.
+
+**dpkg inventory.** `dpkg-query --admindir /var/lib/dpkg --show` with format `${Package}\t${Architecture}\t${Version}\t${db:Status-Abbrev}`. It keeps every state, including transitional, half-installed and config-files. Output is refused if it has a wrong field count, an empty name or status, non-UTF-8 bytes, or no packages. A `#inventory-provider dpkg-query v1` header line is hashed into the environment signature, so dpkg evidence can never match RPM evidence.
+
+**dpkg cache key.** The key covers the `status` file (inode, device, size, mtime, ctime, so atomic replacement is detected), `/usr/bin/dpkg-query` and the `updates/` directory. Any journal fragment in `updates/` means dpkg is mid-transaction, and the inventory is refused rather than guessed. The key is checked again after collection, and a cached value is never reused across providers. The existing 8 MiB and 30 s limits still apply.
+
+**Tests.** Cache-lifecycle and mid-collection mutation tests run for every provider whose fixed executable is installed, and fail if there is none. New tests cover cross-provider cache reuse, pending-journal refusal, malformed and empty output, a real `dpkg-query` against a private database, and an engine test. That engine test copies the host status file, records passing evidence, simulates an atomic package upgrade, and confirms only the environment signature changes, the evidence turns stale, and a pending journal or missing database fails closed. The RPM engine test runs only on RPM hosts, and the dpkg engine test only on dpkg hosts.
+
+### Validated on Ubuntu 24.04.5 x86_64 (container) — 2026-12-15
+
+[Receipt](receipts/ubuntu-source-qualification.json). Host: Ubuntu 24.04.5 LTS, kernel namespaces available, `bubblewrap` from the Ubuntu archive, RPM **not** installed.
+
+- `cargo test --workspace --locked`: 97 passed, 0 failed. Before this change, 28 tests failed (24 without bubblewrap installed, 15 with it).
+- `cargo clippy --workspace --all-targets -- -D warnings` and `cargo fmt --check`: clean.
+- `check-source-version.py`, `check-first-example.py`, `check-engineering-docs.py`: pass.
+- Packaged 0.5.0-dev from Ubuntu-built binaries. `test-global-plugin.py` with Codex 0.161.0, run as an unprivileged UID 1000 user: 75/75 assertions. These cover native install, multi-project routing, plan and claim persistence, update, removal, and missing-grant refusal.
+- `test-live-approval-negative.py` as UID 1000: all negative controls pass.
+- Unprivileged `bwrap --unshare-all` works in this container.
+
+### Not yet established
+
+- **Human-approved passing check on Ubuntu.** This needs a person at an interactive terminal, by design; no agent may create a grant.
+- **Ordinary Ubuntu desktop or server host.** A container is not one.
+- **AppArmor user-namespace restriction.** Ubuntu 23.10+ sets `kernel.apparmor_restrict_unprivileged_userns=1`. Unless an AppArmor profile grants `/usr/bin/bwrap` the `userns` permission, sandbox setup fails. The run then ends `unknown` ("sandbox setup or executable launch was not confirmed"), never `passed`. This container has no AppArmor, so it was not exercised. Before claiming support, verify the stock Ubuntu packages on a real host. If a profile is needed, document a profile scoped to `/usr/bin/bwrap`. Do not tell users to disable the restriction globally.
+- **Packaging.** An installable 0.5 Ubuntu package with release pins, checksums and an Ubuntu install guide.

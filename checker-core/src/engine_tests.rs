@@ -104,6 +104,14 @@ fn install_pass(engine: &mut Engine) {
 
 #[test]
 fn recollected_private_rpm_inventory_invalidates_engine_evidence_and_failure_is_closed() {
+    if crate::environment::Provider::detect().map(|(p, _)| p)
+        != Ok(crate::environment::Provider::Rpm)
+    {
+        // Needs a host Fedora RPM database to snapshot; dpkg hosts run
+        // recollected_private_dpkg_inventory_invalidates_engine_evidence instead.
+        eprintln!("skipped: host package inventory is not RPM");
+        return;
+    }
     let (_directory, root, state) = fixture();
     let database = tempfile::tempdir().unwrap();
     let destination = database.path().join("rpmdb.sqlite");
@@ -378,4 +386,56 @@ fn claim_notes_persist_and_conflicting_revision_does_not_overwrite_them() {
     drop(engine);
     let reopened = Engine::open(&root, &state).unwrap();
     assert_eq!(reopened.claim_notes()["milestone"], "Reviewed locally");
+}
+
+#[test]
+fn recollected_private_dpkg_inventory_invalidates_engine_evidence_and_failure_is_closed() {
+    use crate::environment::Provider;
+    if Provider::detect().map(|(p, _)| p) != Ok(Provider::Dpkg) {
+        eprintln!("skipped: host package inventory is not dpkg");
+        return;
+    }
+    let (_directory, root, state) = fixture();
+    let database = tempfile::tempdir().unwrap();
+    // Private copy of the host status file; the host database is never written.
+    fs::copy("/var/lib/dpkg/status", database.path().join("status")).unwrap();
+    fs::create_dir(database.path().join("updates")).unwrap();
+    crate::environment::with_test_provider_inventory(Provider::Dpkg, database.path(), || {
+        let before_inventory = crate::environment::package_inventory().unwrap();
+        let mut engine = Engine::open(&root, &state).unwrap();
+        install_pass(&mut engine);
+        let before = engine.status().unwrap();
+        assert_eq!(before.progress.verified, 1);
+        // Simulate a package upgrade with dpkg's atomic status replacement.
+        let status = fs::read_to_string(database.path().join("status")).unwrap();
+        let upgraded = status.replacen("\nVersion: ", "\nVersion: 99:", 1);
+        assert_ne!(status, upgraded);
+        let replacement = database.path().join("status-new");
+        fs::write(&replacement, upgraded).unwrap();
+        fs::rename(&replacement, database.path().join("status")).unwrap();
+        let after_inventory = crate::environment::package_inventory().unwrap();
+        assert_ne!(before_inventory, after_inventory);
+        let after = engine.status().unwrap();
+        assert_ne!(
+            before.source.environment_signature,
+            after.source.environment_signature
+        );
+        let mut expected_source = before.source.clone();
+        expected_source.environment_signature = after.source.environment_signature.clone();
+        assert_eq!(
+            after.source, expected_source,
+            "only environment identity changed"
+        );
+        assert_eq!(after.latest["check"].outcome, Some(Outcome::Passed));
+        assert_eq!(after.latest["check"].freshness, Freshness::Stale);
+        assert_eq!(after.progress.verified, 0);
+        // A pending dpkg journal must fail closed, never reuse cached evidence.
+        fs::write(database.path().join("updates/0001"), "pending").unwrap();
+        assert!(engine.status().is_err());
+        fs::remove_dir_all(database.path()).unwrap();
+        assert!(
+            engine.status().is_err(),
+            "unavailable inventory must never reuse cached passing evidence"
+        );
+    });
 }

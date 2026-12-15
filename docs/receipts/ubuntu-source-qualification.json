@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "scope": "0.5.0-dev source on Ubuntu 24.04 container; not checker-authenticated verification, not an ordinary-host or AppArmor result, no human-approved execution",
+  "observed_at": "2026-12-15",
+  "host": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "arch": "x86_64",
+    "kind": "container",
+    "package_inventory_provider": "dpkg",
+    "rpm_installed": false,
+    "bubblewrap": "Ubuntu archive package, /usr/bin/bwrap",
+    "unprivileged_user_namespaces": "available",
+    "apparmor": "absent in container; not exercised",
+    "compiled_glibc_requirement": "GLIBC_2.39"
+  },
+  "before_change": {
+    "cargo_test_failed_without_bubblewrap": 28,
+    "cargo_test_failed_with_bubblewrap": 15,
+    "cause": "fixed /usr/lib/sysimage/rpm inventory path absent on Ubuntu"
+  },
+  "results": {
+    "cargo_test_workspace": {"passed": 97, "failed": 0},
+    "cargo_clippy_deny_warnings": "clean",
+    "cargo_fmt_check": "clean",
+    "check_source_version": "passed",
+    "check_first_example": "passed",
+    "check_engineering_docs": "passed",
+    "test_global_plugin": {"codex": "0.161.0", "uid": 1000, "assertions_passed": 75, "assertions_total": 75},
+    "test_live_approval_negative": {"uid": 1000, "status": "passed-negative-controls"}
+  },
+  "not_established": [
+    "human-approved passing check on Ubuntu",
+    "ordinary Ubuntu host",
+    "AppArmor unprivileged user namespace restriction with stock bubblewrap",
+    "installable 0.5 Ubuntu package and release pins"
+  ]
+}

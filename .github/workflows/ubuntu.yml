@@ -1,0 +1,28 @@
+name: ubuntu-24.04 regression
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install runtime prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bubblewrap
+      # Hosted runners keep Ubuntu's AppArmor user-namespace restriction on.
+      # CI relaxes it only on this disposable runner so the sandbox tests can
+      # run; user documentation must never recommend disabling it globally.
+      - name: Allow unprivileged user namespaces (CI runner only)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Fetch locked dependencies
+        run: bash -c 'source scripts/prototype-env.sh && cargo fetch --locked'
+      - name: Lint
+        run: bash -c 'source scripts/prototype-env.sh && export CARGO_TARGET_DIR="$PROTOTYPE_ROOT/.local/checker-target" && cargo fmt --all -- --check && cargo clippy --workspace --all-targets --offline --locked -- -D warnings'
+      - name: Regression entrypoint
+        run: bash scripts/check-engineering.sh tests
